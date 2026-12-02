@@ -249,14 +249,15 @@ public class DB {
      * @param dureeEnMinutes La durée de l'activité en minutes
      * @return Si l'animation a bien été créée
      */
-    public static DBRes createAnimation(String libelle, String description, int dureeEnMinutes, String img_path){
-        String newAnime = "INSERT INTO animation (libelle, description, duree, image) VALUES (?, ?, ?, ?)";
+    public static DBRes createAnimation(String libelle, String description, int dureeEnMinutes, int seats, String img_path){
+        String newAnime = "INSERT INTO animation (libelle, description, duree, places_max, image) VALUES (?, ?, ?, ?, ?)";
         try {
             PreparedStatement Animation = pdo.prepareStatement(newAnime);
             Animation.setString(1, libelle);
             Animation.setString(2, description);
             Animation.setInt(3, dureeEnMinutes);
-            Animation.setString(4, img_path);
+            Animation.setInt(4, seats);
+            Animation.setString(5, img_path);
             Animation.executeUpdate();
             return new DBRes(true);
         } catch (SQLException e) {
