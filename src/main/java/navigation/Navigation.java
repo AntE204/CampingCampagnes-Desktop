@@ -233,8 +233,10 @@ public class Navigation {
             return;
         }
 
+        String description = Input.get_string(TextDeco.BLUE + "   Description de l'animation : " + TextDeco.YELLOW);
         int length = Input.get_int(TextDeco.BLUE + "   Durée de l'animation en minutes : " + TextDeco.YELLOW);
-        DBRes res_create = DB.createAnimation(name, length);
+        String img_path = Input.get_string(TextDeco.BLUE + "   Nom de l'image de l'animation (optionnel) : " + TextDeco.YELLOW);
+        DBRes res_create = DB.createAnimation(name, description, length, img_path);
         Menu.set_popup(res_create.ok ? "L'animation a été créée !" : res_create.error);
     }
 
