@@ -170,7 +170,7 @@ public class DB {
      */
     public static DBDeleteAccount deleteAccount(String email) {
         String sql_select = "SELECT id FROM utilisateur WHERE mail LIKE ?";
-        String sql_delete = "DELETE FROM utilisateur WHERE mail LIKE ? AND utilisateur.id NOT IN (SELECT idAnimateur FROM anime)";
+        String sql_delete = "DELETE FROM utilisateur WHERE mail LIKE ? AND utilisateur.id NOT IN (SELECT id_animateur FROM creneau)";
 
         try {
             // Vérifie si l'utilisateur supprimé est l'utilisateur connecté
@@ -249,15 +249,17 @@ public class DB {
      * @param dureeEnMinutes La durée de l'activité en minutes
      * @return Si l'animation a bien été créée
      */
-    public static DBRes createAnimation(String libelle, String description, int dureeEnMinutes, int seats, String img_path){
-        String newAnime = "INSERT INTO animation (libelle, description, duree, places_max, image) VALUES (?, ?, ?, ?, ?)";
+    public static DBRes createAnimation(String libelle, String description, int dureeEnMinutes, int seats, String img1, String img2, String img3){
+        String newAnime = "INSERT INTO animation (libelle, description, duree, places_max, image, image2, image3) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try {
             PreparedStatement Animation = pdo.prepareStatement(newAnime);
             Animation.setString(1, libelle);
             Animation.setString(2, description);
             Animation.setInt(3, dureeEnMinutes);
             Animation.setInt(4, seats);
-            Animation.setString(5, img_path);
+            Animation.setString(5, img1);
+            Animation.setString(6, img2);
+            Animation.setString(7, img3);
             Animation.executeUpdate();
             return new DBRes(true);
         } catch (SQLException e) {
@@ -354,15 +356,15 @@ public class DB {
      */
     public static DBRes addAnimatorToAnimation(String animationName, String animatorEmail, String date_time) {
         String getDurationSql = "SELECT id, duree FROM animation WHERE libelle LIKE ?";
-        String checkOverlapSql = "SELECT 1 FROM anime a " +
-                "INNER JOIN animation an ON a.idAnimation = an.id " +
-                "WHERE a.idAnimateur = (SELECT id FROM utilisateur WHERE mail LIKE ?) " +
+        String checkOverlapSql = "SELECT 1 FROM creneau a " +
+                "INNER JOIN animation an ON a.id_animation = an.id " +
+                "WHERE a.id_animateur = (SELECT id FROM utilisateur WHERE mail LIKE ?) " +
                 "AND ? < DATE_ADD(a.date, INTERVAL an.duree MINUTE) " +
                 "AND a.date < DATE_ADD(?, INTERVAL ? MINUTE)";
-        String checkLimitSql = "SELECT COUNT(*) AS counter FROM anime " +
-                "WHERE idAnimateur = (SELECT id FROM utilisateur WHERE mail LIKE ?) " +
+        String checkLimitSql = "SELECT COUNT(*) AS counter FROM creneau " +
+                "WHERE id_animateur = (SELECT id FROM utilisateur WHERE mail LIKE ?) " +
                 "AND date >= DATE(?) AND date < DATE_ADD(DATE(?), INTERVAL 1 DAY)";
-        String insertSql = "INSERT INTO anime (idAnimateur, idAnimation, date) VALUES ((SELECT id FROM utilisateur WHERE mail LIKE ?), ?, ?)";
+        String insertSql = "INSERT INTO creneau (id_animateur, id_animation, date) VALUES ((SELECT id FROM utilisateur WHERE mail LIKE ?), ?, ?)";
 
         try {
             String startDateTime = date_time + ":00";
@@ -422,7 +424,7 @@ public class DB {
      * @return true si la suppression s'est effectuée, false avec un message d'erreur sinon
      */
     public static DBRes removeAnimatorFromAnimation(String animationName, String animatorEmail) {
-        String sql = "DELETE FROM anime WHERE idAnimateur = (SELECT id FROM utilisateur WHERE mail LIKE ?) AND idAnimation = (SELECT id FROM animation WHERE libelle LIKE ?)";
+        String sql = "DELETE FROM creneau WHERE id_animateur = (SELECT id FROM utilisateur WHERE mail LIKE ?) AND id_animation = (SELECT id FROM animation WHERE libelle LIKE ?)";
 
         try {
             PreparedStatement req = pdo.prepareStatement(sql);
@@ -482,7 +484,7 @@ public class DB {
      * @return La liste des animateurs
      */
     public static DBAllAnimators getAnimatorsWhoAnimate(LocalDateTime dateDebut, LocalDateTime dateFin) {
-        String sql = "SELECT DISTINCT u.* FROM utilisateur u INNER JOIN anime a ON u.id = a.idAnimateur WHERE date BETWEEN ? AND ?";
+        String sql = "SELECT DISTINCT u.* FROM utilisateur u INNER JOIN creneau a ON u.id = a.id_animateur WHERE date BETWEEN ? AND ?";
         List<Animator> animators = new ArrayList<>();
 
         try {

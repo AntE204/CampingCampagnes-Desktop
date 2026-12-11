@@ -236,8 +236,19 @@ public class Navigation {
         String description = Input.get_string(TextDeco.BLUE + "   Description de l'animation : " + TextDeco.YELLOW);
         int length = Input.get_int(TextDeco.BLUE + "   Durée de l'animation en minutes : " + TextDeco.YELLOW);
         int seats = Input.get_int(TextDeco.BLUE + "   Nombre de places : " + TextDeco.YELLOW);
-        String img_path = Input.get_string(TextDeco.BLUE + "   Nom de l'image de l'animation (optionnel) : " + TextDeco.YELLOW);
-        DBRes res_create = DB.createAnimation(name, description, length, seats, img_path);
+
+        String[] img_paths = new String[3];
+        for (int i = 0; i < 3; i++) {
+            String img_path = Input.get_string(TextDeco.BLUE + "   Nom de l'image " + (i + 1) + " de l'animation (optionnel) : " + TextDeco.YELLOW);
+            if (!img_path.isEmpty()) {
+                img_paths[i] = img_path;
+            }
+            else {
+                break;
+            }
+        }
+
+        DBRes res_create = DB.createAnimation(name, description, length, seats, img_paths[0], img_paths[1], img_paths[2]);
         Menu.set_popup(res_create.ok ? "L'animation a été créée !" : res_create.error);
     }
 
